@@ -281,6 +281,23 @@
     .cta,.sticky{transition:none}
   }
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2136503827742596');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2136503827742596&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 
@@ -446,6 +463,32 @@
       sticky.classList.toggle("show", visible.size === 0);
     }, { threshold: 0.35 });
     mains.forEach(function (el) { io.observe(el); });
+  })();
+
+  // Rastreamento do Meta Pixel: evento Lead nos botões de entrada no grupo
+  (function () {
+    var links = document.querySelectorAll('a[href*="chat.whatsapp.com"]');
+    var clicked = false;
+    // Se a pessoa voltar pelo botão "voltar" (bfcache), libera os botões de novo
+    window.addEventListener("pageshow", function (e) { if (e.persisted) clicked = false; });
+    links.forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        // Ctrl/Cmd/Shift/botão do meio: deixa o navegador abrir normalmente
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        if (clicked) return; // evita evento duplicado
+        clicked = true;
+        var url = link.href;
+        var delay = 0;
+        if (window.fbq) {
+          try {
+            window.fbq("track", "Lead", { content_name: "Grupo VIP Natal" });
+            delay = 300; // tempo para o evento sair antes do redirecionamento
+          } catch (err) {}
+        }
+        setTimeout(function () { window.location.href = url; }, delay);
+      });
+    });
   })();
 </script>
 </body>
